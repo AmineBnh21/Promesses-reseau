@@ -11,5 +11,6 @@ Un fichier par étape du projet, dans l'ordre chronologique. Chaque fiche suit l
 | 05 | [Partie 3 : département par département](05-partie3-departements.md) | 17/11/2026 | ✅ |
 | 06 | [Document de cadrage, Wiki et GitHub Pages](06-cadrage-et-publication.md) | 01/12/2026 | 🟡 en cours |
 | 07 | [Partie 4 : la course à la 4G et à la 5G](07-partie4-course-4g-5g.md) | 01/12/2026 | ✅ |
+| 08 | [Partie 5 : pourquoi ces retards ?](08-partie5-pourquoi-retards.md) | 01/12/2026 | ✅ |
 
 Pour une nouvelle étape : copier [`_modele.md`](_modele.md) en `NN-nom-etape.md` et ajouter une ligne au tableau.

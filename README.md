@@ -23,6 +23,7 @@ Les pages sont statiques : il suffit d'ouvrir le fichier `index.html` dans un na
 | [`viz/partie2/index.html`](viz/partie2/index.html) | **Partie 2, la promesse des 24 mois est-elle tenue ?** : délais réels de mise en service, sites en attente, animation du déploiement trimestre par trimestre |
 | [`viz/partie3/index.html`](viz/partie3/index.html) | **Partie 3, département par département** : carte cliquable avec zoom, nuage alertes / sites, détail du département sélectionné |
 | [`viz/partie4/index.html`](viz/partie4/index.html) | **Partie 4, la course à la 4G / 5G** : bump chart du classement des opérateurs, cumul avec les obligations 5G en 3,5 GHz, bandes 5G, carte animée 2012 → 2026 |
+| [`viz/partie5/index.html`](viz/partie5/index.html) | **Partie 5, pourquoi ces retards ?** : taux de retard par facteur (partage du site, taille du dossier, opérateur leader, année, région), puis effet de chaque facteur toutes choses égales par ailleurs (régression logistique, test de sensibilité) |
 
 Si les données changent, régénérer le fichier `data.js` de chaque partie (depuis la racine du projet) :
 
@@ -31,9 +32,10 @@ python viz/prepare_data.py
 python viz/partie2/prepare_data.py
 python viz/partie3/prepare_data.py
 python viz/partie4/prepare_data.py   # décompresser d'abord le zip de data/anfr_reseaux_mobiles/
+python viz/partie5/prepare_data.py   # après la partie 2, dont il réutilise les statuts
 ```
 
-Dépendances Python : `pandas` et `matplotlib` (utilisé seulement pour les tests point-dans-polygone de la partie 3).
+Dépendances Python : `pandas`, `matplotlib` (tests point-dans-polygone de la partie 3) et `statsmodels` (régression de la partie 5).
 
 ## Architecture
 
