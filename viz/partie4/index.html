@@ -6,86 +6,13 @@
 <title>La course à la 4G / 5G</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="data.js"></script>
-<style>
-  :root {
-    color-scheme: light;
-    --page: #f9f9f7; --surface: #fcfcfb; --border: rgba(11,11,11,0.10);
-    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
-    --grid: #e1e0d9; --axis: #c3c2b7; --ghost: #ecebe6;
-    --op0: #2a78d6; --op1: #eb6834; --op2: #1baf7a; --op3: #eda100;
-    --b0: #cde2fb; --b1: #6da7ec; --b2: #184f95;
-    --bad: #d03b3b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-      color-scheme: dark;
-      --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
-      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-      --grid: #2c2c2a; --axis: #383835; --ghost: #262624;
-      --op0: #3987e5; --op1: #d95926; --op2: #199e70; --op3: #d69200;
-      --b0: #184f95; --b1: #3987e5; --b2: #9ec5f4;
-      --bad: #e25c5c;
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
-    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --axis: #383835; --ghost: #262624;
-    --op0: #3987e5; --op1: #d95926; --op2: #199e70; --op3: #d69200;
-    --b0: #184f95; --b1: #3987e5; --b2: #9ec5f4;
-    --bad: #e25c5c;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink);
-         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 36px 0 12px; font-weight: 600; }
-  .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 760px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
-  .card h3 { font-size: 15px; margin: 0 0 2px; }
-  .card p.note { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
-  .card .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
-  .tile .v { font-size: 30px; font-weight: 600; }
-  .tile .l { color: var(--ink-2); font-size: 13px; }
-  .filters { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .filters label { color: var(--ink-2); font-size: 13px; }
-  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
-  .seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; cursor: pointer; }
-  .seg button.on { background: var(--grid); color: var(--ink); font-weight: 600; }
-  .player { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
-  .player button { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-                   border-radius: 8px; padding: 5px 12px; cursor: pointer; min-width: 84px; }
-  .player input { flex: 1; min-width: 160px; accent-color: var(--op0); }
-  .player .q { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 72px; }
-  .counter { font-size: 13px; color: var(--ink-2); } .counter b { color: var(--ink); font-size: 18px; }
-  .opbars { display: grid; grid-template-columns: 120px 1fr 60px; gap: 4px 10px; align-items: center; font-size: 12px; margin-top: 8px; }
-  .opbars .bar { height: 10px; border-radius: 3px; }
-  .opbars .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-  canvas { display: block; width: 100%; height: auto; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { fill: var(--muted); font-size: 11px; }
-  .axis path, .axis line { stroke: var(--axis); }
-  .gridl line { stroke: var(--grid); } .gridl path { display: none; }
-  .lbl { fill: var(--ink-2); font-size: 11px; }
-  .lbl-strong { fill: var(--ink); font-size: 11px; font-weight: 600; }
-  #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
-         border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
-         box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; max-width: 300px; z-index: 10; }
-  #tip b { display: block; margin-bottom: 4px; }
-  #tip .row { display: flex; align-items: center; gap: 6px; } #tip .row i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
-  #tip .row span:last-child { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
-  .method { color: var(--ink-2); font-size: 13px; max-width: 820px; }
-  .method li { margin-bottom: 4px; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/viz.css">
 </head>
 <body>
+<header class="shell"><a class="wordmark" href="../../">Promesses réseau</a><nav aria-label="Les quatre enquêtes"><a href="../../viz/">Coup d'œil</a><a href="../../viz/partie2/">Les 24 mois</a><a href="../../viz/partie3/">Départements</a><a href="../../viz/partie4/" aria-current="page">4G et 5G</a></nav><a class="act" href="https://github.com/AmineBnh21/Promesses-reseau">Code source</a></header>
 <main>
   <h1>La course à la 4G et à la 5G</h1>
   <p class="sub">Combien de stations chaque opérateur a-t-il mis en service, et dans quel ordre sont-ils arrivés ? Historique reconstitué à partir des dates de mise en service publiées par l'ANFR pour chaque station de France métropolitaine.</p>
@@ -143,6 +70,8 @@
     <li>Obligations 5G (attribution de la bande 3,4 à 3,8 GHz, 2020) : 3 000 sites fin 2022, 8 000 fin 2024, 10 500 fin 2025 par opérateur. L'Arcep les contrôle sur les sites ouverts commercialement ; le comptage ANFR des stations en service en est proche mais pas identique.</li>
   </ul>
 </main>
+<nav class="pager" aria-label="Enquêtes"><a class="prev" href="../../viz/partie3/"><span class="k">← Enquête précédente</span><span class="t">Département par département</span></a><a class="next" href="../../"><span class="k">Retour →</span><span class="t">À l'accueil</span></a></nav>
+<footer class="vfoot"><span>Promesses réseau · données Arcep et ANFR, licence ouverte</span><a href="../../">Accueil</a></footer>
 <div id="tip"></div>
 
 <script>
@@ -203,7 +132,7 @@ function tiles() {
     D.obligations_3500.forEach(o => {
       const i = M.indexOf(o.date); if (i < 0) return;
       const ko = OPS.filter(op => ser(op, i) < o.sites);
-      items.push([ko.length ? `${ko.length} / 4` : "4 / 4 ✓",
+      items.push([ko.length ? `${ko.length} / 4` : "4 / 4",
         ko.length ? `sous l'obligation de ${fr(o.sites)} sites fin ${o.date.slice(0, 4)} selon l'ANFR (${ko.map(op => `${op} : ${fr(ser(op, i))}`).join(", ")})`
                   : `opérateurs au-dessus de ${fr(o.sites)} sites fin ${o.date.slice(0, 4)}`]);
     });
@@ -324,9 +253,9 @@ canvas.width = CW * dpr; canvas.height = CH * dpr; ctx.scale(dpr, dpr);
 function drawMap() {
   const key = MP[TK], ghost = css("--ghost");
   // « Tous » : une couleur unique (sinon 4 couleurs superposées = bruit) ; un opérateur : sa couleur
-  const base = OPF >= 0 ? css(opVar(OPF)) : css("--b1"), hot = OPF >= 0 ? css("--ink") : css("--op3");
+  const base = OPF >= 0 ? css(opVar(OPF)) : css("--b1"), hot = css("--ink");
   const colors = [base, base, base, base];
-  legend("#lg-map", [["Déjà en service", OPF >= 0 ? opVar(OPF) : "--b1"], ["Mis en service ces 6 derniers mois", OPF >= 0 ? "--ink" : "--op3"]]);
+  legend("#lg-map", [["Déjà en service", OPF >= 0 ? opVar(OPF) : "--b1"], ["Mis en service ces 6 derniers mois", "--ink"]]);
   ctx.clearRect(0, 0, CW, CH);
   ctx.fillStyle = ghost;
   for (let s = 0; s < NS; s++) if (MP.m4[s] >= 0 || MP.m5[s] >= 0) ctx.fillRect(MP.x[s] * scale, MP.y[s] * scale + 4, 1, 1);

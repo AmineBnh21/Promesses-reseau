@@ -1,1 +1,4 @@
 # CSV ANFR (192 Mo) : versionné avec Git LFS (voir .gitattributes)
+
+# Fichiers de travail du skill de design
+.taste-skill/

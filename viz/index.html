@@ -6,72 +6,13 @@
 <title>Promesses réseau</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="data.js"></script>
-<style>
-  :root {
-    color-scheme: light;
-    --page: #f9f9f7; --surface: #fcfcfb; --border: rgba(11,11,11,0.10);
-    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
-    --grid: #e1e0d9; --axis: #c3c2b7;
-    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
-    --neutral: #b5b4ad;
-    --seq-0: #f0efec; --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-      color-scheme: dark;
-      --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
-      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-      --grid: #2c2c2a; --axis: #383835;
-      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
-      --neutral: #6b6a65;
-      --seq-0: #2c2c2a; --seq-1: #0d366b; --seq-2: #104281; --seq-3: #184f95; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
-    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --axis: #383835;
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
-    --neutral: #6b6a65;
-    --seq-0: #2c2c2a; --seq-1: #0d366b; --seq-2: #104281; --seq-3: #184f95; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink);
-         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2);
-       margin: 40px 0 12px; font-weight: 600; }
-  .sub { color: var(--ink-2); margin: 0 0 8px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
-  .card h3 { font-size: 15px; margin: 0 0 2px; }
-  .card p.note { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
-  .card .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
-  .tile .v { font-size: 30px; font-weight: 600; }
-  .tile .l { color: var(--ink-2); font-size: 13px; }
-  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
-  .seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ink-2); padding: 4px 10px; cursor: pointer; }
-  .seg button.on { background: var(--grid); color: var(--ink); font-weight: 600; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { fill: var(--muted); font-size: 11px; }
-  .axis path, .axis line { stroke: var(--axis); }
-  .gridl line { stroke: var(--grid); } .gridl path { display: none; }
-  .lbl { fill: var(--ink-2); font-size: 11px; }
-  #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
-         border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
-         box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; max-width: 260px; z-index: 10; }
-  #tip b { display: block; margin-bottom: 4px; }
-  #tip .row { display: flex; align-items: center; gap: 6px; } #tip .row i { width: 8px; height: 8px; border-radius: 2px; }
-  #tip .row span:last-child { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/viz.css">
 </head>
 <body>
+<header class="shell"><a class="wordmark" href="../">Promesses réseau</a><nav aria-label="Les quatre enquêtes"><a href="../viz/" aria-current="page">Coup d'œil</a><a href="../viz/partie2/">Les 24 mois</a><a href="../viz/partie3/">Départements</a><a href="../viz/partie4/">4G et 5G</a></nav><a class="act" href="https://github.com/AmineBnh21/Promesses-reseau">Code source</a></header>
 <main>
   <h1>Promesses réseau : premier coup d'œil sur les données</h1>
   <p class="sub">Couverture ciblée (New Deal mobile), satisfaction client et signalements J'alerte l'Arcep.</p>
@@ -123,6 +64,8 @@
       <div class="src">Source : J'alerte l'Arcep, grand public</div></div>
   </div>
 </main>
+<nav class="pager" aria-label="Enquêtes"><a class="prev" href="../"><span class="k">← Accueil</span><span class="t">Promesses réseau</span></a><a class="next" href="../viz/partie2/"><span class="k">Enquête suivante →</span><span class="t">La promesse des 24 mois est-elle tenue ?</span></a></nav>
+<footer class="vfoot"><span>Promesses réseau · données Arcep et ANFR, licence ouverte</span><a href="../">Accueil</a></footer>
 <div id="tip"></div>
 
 <script>
@@ -130,7 +73,7 @@ const D = window.DATA;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fmt = d3.format(",d"); const fr = n => fmt(n).replace(/,/g, " ");
 const OPS = ["Bouygues Telecom", "Orange", "SFR", "Free"];
-const opColor = { "Bouygues Telecom": "--s1", "Orange": "--s2", "SFR": "--s3", "Free": "--s4", "Ensemble": "--neutral" };
+const opColor = { "Bouygues Telecom": "--op0", "Orange": "--op1", "SFR": "--op2", "Free": "--op3", "Ensemble": "--neutral" };
 
 // ---------- tooltip ----------
 const tip = d3.select("#tip");
