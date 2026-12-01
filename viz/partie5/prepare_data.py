@@ -54,6 +54,13 @@ def load():
     df["op"] = df.op_leader.map(OPS)
     df["cohorte"] = np.where(df.arrete < "2021-01-01", "2020", df.arrete.dt.year.astype(str))
     df["region"] = df.region.str.split("/").str[0].str.strip().str.title()  # zones à cheval : 1re région citée
+    # relief : altitude moyenne des POI du dossier (IGN), disponible pour les sites livrés ou non
+    alt = pd.read_csv(ROOT / "data" / "ign_altitude" / "altitude_poi.csv", dtype={"id_dossier": str})
+    alt = alt.groupby("id_dossier").altitude_m.mean()
+    df["altitude_m"] = df.id_dossier.map(alt)
+    df["altitude"] = pd.cut(df.altitude_m, [-1e4, 300, 600, 1000, 1e5], right=False,
+                            labels=["moins de 300 m", "300 à 600 m", "600 à 1 000 m", "1 000 m et plus"]).astype(object)
+    df = df.dropna(subset=["altitude"])
     return df.dropna(subset=["nb_ops", "op"]), last.name
 
 
@@ -62,6 +69,7 @@ FACTEURS = [
     ("dossier", "Sites demandés dans le même dossier", ["1 site", "2 sites", "3 sites ou plus"]),
     ("op", "Opérateur leader", ["Bouygues Telecom", "Orange", "SFR", "Free"]),
     ("cohorte", "Année de l'arrêté", ["2020", "2021", "2022", "2023"]),
+    ("altitude", "Altitude de la zone à couvrir", ["moins de 300 m", "300 à 600 m", "600 à 1 000 m", "1 000 m et plus"]),
 ]
 
 

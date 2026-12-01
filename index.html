@@ -134,7 +134,7 @@ p { margin: 0; }
 .shot.full { padding: 0; }
 .shot figcaption { position: absolute; left: clamp(24px, 4vw, 64px); bottom: 20px; font-size: var(--step-small); color: var(--ink); background: var(--bg); padding: 6px 10px; }
 @media (min-width: 900px) {
-  .enquetes { height: 340svh; }
+  .enquetes { height: calc((var(--n, 4) * 60 + 100) * 1svh); }
   .stage { position: sticky; top: 0; height: 100svh; }
   /* the left column must fit in one screen, whatever its height */
   .stage-left { padding-top: clamp(28px, 9svh, 120px); padding-bottom: clamp(20px, 5svh, 40px); gap: clamp(16px, 4svh, 48px); }
@@ -448,11 +448,13 @@ footer { background: var(--bg); padding: clamp(80px, 9vw, 140px) var(--m) 40px; 
   // Pinned enquêtes
   const sec = document.getElementById('enquetes');
   const rows = [...document.querySelectorAll('#index li')], shots = [...document.querySelectorAll('.shot')];
+  sec.style.setProperty('--n', rows.length);
   function onScroll() {
     if (innerWidth < 900) return;
     const r = sec.getBoundingClientRect();
     const progress = -r.top / Math.max(1, sec.offsetHeight - innerHeight);
-    const i = Math.max(0, Math.min(3, Math.floor(progress * 4)));
+    const n = rows.length;
+    const i = Math.max(0, Math.min(n - 1, Math.floor(progress * n)));
     rows.forEach((li, k) => li.classList.toggle('on', k === i));
     shots.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
   }

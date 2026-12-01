@@ -54,13 +54,14 @@
   <ul class="method">
     <li><b>Cohorte</b> : arrêtés publiés entre le <span id="m-deb"></span> et le <span id="m-fin"></span>. Après mars 2020, un site déjà en service au premier relevé (2022 T1) a forcément tenu son échéance : il est compté « à temps ». Jusqu'en juin 2024, l'échéance est passée au dernier relevé : un site non livré est forcément « en retard ». Les arrêtés plus anciens sont exclus, car seuls leurs retardataires restent visibles.</li>
     <li><b>Issue</b> : même classement que la partie 2 (à temps, incertain, en retard), plus les sites encore en attente après l'échéance, comptés en retard. Le « taux de retard » est calculé sur les sites dont l'issue est tranchée (incertains exclus), avec un intervalle de confiance de Wilson à 95 %.</li>
-    <li><b>Modèle</b> : régression logistique « en retard » contre « à temps », avec les quatre facteurs ensemble et la région en contrôle. Les effets sont des effets marginaux moyens, en points. <b>Sensibilité</b> : même modèle en comptant les incertains comme en retard.</li>
+    <li><b>Altitude</b> : altitude moyenne des points d'intérêt du dossier (lieux à couvrir définis par l'arrêté), obtenue auprès de l'API altimétrie de l'IGN (<code>data/ign_altitude/altitude_poi.csv</code>). On utilise les points d'intérêt plutôt que les sites, car les sites non livrés n'ont pas de coordonnées publiées.</li>
+    <li><b>Modèle</b> : régression logistique « en retard » contre « à temps », avec les cinq facteurs ensemble et la région en contrôle. Les effets sont des effets marginaux moyens, en points. <b>Sensibilité</b> : même modèle en comptant les incertains comme en retard.</li>
     <li><b>Partage du site</b> : nombre d'opérateurs désignés par l'arrêté pour la zone (colonnes 20801 à 20820). <b>Dossier</b> : nombre de sites qui relèvent du même dossier (<code>id_dossier</code>).</li>
-    <li><b>Limites</b> : corrélation, pas causalité. Les causes concrètes (raccordement électrique ou fibre, permis, recours, relief) ne sont pas publiées ; la région en capte une partie. Les reports de délai accordés aux opérateurs ne sont pas connus.</li>
+    <li><b>Limites</b> : corrélation, pas causalité. Les causes concrètes (raccordement électrique ou fibre, permis, recours) ne sont pas publiées ; la région en capte une partie. Les reports de délai accordés aux opérateurs ne sont pas connus.</li>
   </ul>
 </main>
 <nav class="pager" aria-label="Enquêtes"><a class="prev" href="../../viz/partie4/"><span class="k">← Enquête précédente</span><span class="t">La course à la 4G et à la 5G</span></a><a class="next" href="../../"><span class="k">Retour →</span><span class="t">À l'accueil</span></a></nav>
-<footer class="vfoot"><span>Promesses réseau · données Arcep, licence ouverte</span><a href="../../">Accueil</a></footer>
+<footer class="vfoot"><span>Promesses réseau · données Arcep et IGN, licence ouverte</span><a href="../../">Accueil</a></footer>
 <div id="tip"></div>
 
 <script>
@@ -85,14 +86,14 @@ const hideTip = () => tip.style("opacity", 0);
 
 // ---------- en-tête ----------
 const I = D.issues, tranches = I.a_temps + I.en_retard, M = D.modele;
-d3.select("#sub").text(`Partage du site entre opérateurs, taille du dossier, opérateur leader, année de l'arrêté : parmi ${fr(D.n)} sites, on cherche ce qui distingue ceux livrés à temps de ceux livrés en retard. Données Arcep, arrêtés publiés entre ${D.periode[0].slice(3)} et ${D.periode[1].slice(3)}.`);
+d3.select("#sub").text(`Partage du site entre opérateurs, taille du dossier, opérateur leader, année de l'arrêté, altitude : parmi ${fr(D.n)} sites, on cherche ce qui distingue ceux livrés à temps de ceux livrés en retard. Données Arcep, arrêtés publiés entre ${D.periode[0].slice(3)} et ${D.periode[1].slice(3)}.`);
 d3.select("#m-deb").text(D.periode[0]); d3.select("#m-fin").text(D.periode[1]);
 const eff = k => M.effets.find(e => e.niveau === k);
 const best = M.effets.filter(e => e.facteur === "nb_ops").sort((a, b) => b.pp - a.pp)[0];
 d3.select("#tiles").html([
   [pct(I.en_retard / tranches), `des sites dont l'issue est tranchée ont été livrés en retard (${fr(D.n)} sites étudiés, dont ${fr(I.incertain)} incertains)`],
   [pts(best.pp), `de risque de retard quand ${best.niveau} se partagent le site, plutôt qu'un seul`],
-  [pts(eff("3 sites ou plus").pp), "quand le dossier demande 3 sites ou plus, plutôt qu'un seul"],
+  [pts(eff("1 000 m et plus").pp), "quand la zone à couvrir est au-dessus de 1 000 m, plutôt que sous 300 m"],
   ["Bouygues", `est l'opérateur leader le moins en retard : Orange ${pts(eff("Orange").pp)}, SFR ${pts(eff("SFR").pp)}, Free ${pts(eff("Free").pp)}`],
 ].map(([v, l]) => `<div class="card tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join(""));
 
@@ -118,7 +119,7 @@ Object.entries(D.facteurs).forEach(([key, f]) => {
 });
 
 // ---------- forest plot ----------
-const GROUPES = { nb_ops: "Partage du site", dossier: "Taille du dossier", op: "Opérateur leader", cohorte: "Année de l'arrêté" };
+const GROUPES = { nb_ops: "Partage du site", dossier: "Taille du dossier", op: "Opérateur leader", cohorte: "Année de l'arrêté", altitude: "Altitude de la zone" };
 let MOD = "modele";
 d3.select("#seg-mod").selectAll("button").data([["modele", "Incertains exclus"], ["sensibilite", "Incertains comptés en retard"]]).join("button")
   .text(d => d[1]).classed("on", d => d[0] === MOD)
@@ -173,7 +174,7 @@ d3.select("#verdict").html([
   [`Partager un site retarde`, `Dès que plusieurs opérateurs doivent s'équiper sur le même site, le risque de retard augmente de ${pts(eff("2 opérateurs").pp)} à ${pts(eff("3 opérateurs").pp)}${robust("2 opérateurs") ? ", quel que soit le traitement des incertains" : ""}. La coordination a un coût.`],
   [`Les gros dossiers aussi`, `Une zone qui exige 3 sites ou plus : ${pts(eff("3 sites ou plus").pp)} par rapport à une zone à un seul site.`],
   [`L'opérateur leader compte`, `À situation égale, un site piloté par Bouygues Telecom est le moins souvent en retard. Orange et SFR font environ 11 à 12 points de plus.`],
-  [`La géographie pèse`, `Corse (95 % de retards), PACA (79 %) et Occitanie (71 %) : le relief et l'accès aux sites, non publiés, sont les suspects les plus probables.`],
+  [`La montagne retarde`, `Au-dessus de 1 000 m, ${pts(eff("1 000 m et plus").pp)} de risque de retard par rapport à une zone sous 300 m, même à région égale${robust("1 000 m et plus") ? " et quel que soit le traitement des incertains" : ""}. Corse (95 % de retards) et PACA (79 %) cumulent relief et accès difficile.`],
 ].map(([t, s]) => `<li><b>${t}</b>${s}</li>`).join(""));
 </script>
 </body>

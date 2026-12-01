@@ -17,10 +17,11 @@ Passer du constat (39 % de retards, partie 2) à l'explication : quelles caract�
 - Page [`viz/partie5/index.html`](../viz/partie5/index.html) : barres 100 % par facteur, forest plot des effets avec un bouton pour la sensibilité, résumé.
 - Lien « Les retards » ajouté dans la navigation des 4 autres pages et sur l'accueil (vignette `assets/img/shot-p5.jpg`).
 
-## Résultats (incertains exclus, 2 274 sites)
+## Résultats (incertains exclus, 2 272 sites)
 - **Site partagé** : +22 pts de risque de retard avec 2 opérateurs, +24 pts avec 3, +15 pts avec 4, par rapport à un site à 1 opérateur.
 - **Gros dossier** : +9 pts pour 2 sites, +15 pts pour 3 sites ou plus.
 - **Opérateur leader** : Bouygues Telecom est le moins en retard ; Orange +12 pts, SFR +11 pts, Free +8 pts.
+- **Relief** (altitude moyenne des POI du dossier, API IGN) : +11 pts entre 600 et 1 000 m, **+18 pts au-dessus de 1 000 m** par rapport à moins de 300 m, à région égale. L'effet tient au test de sensibilité.
 - **Région** (contrôle) : Corse 95 %, PACA 79 %, Occitanie 71 % de retards, contre 38 % en Bourgogne-Franche-Comté.
 - Les effets du partage du site, des dossiers de 3 sites ou plus et de l'opérateur leader restent significatifs dans le test de sensibilité.
 
@@ -29,9 +30,10 @@ Passer du constat (39 % de retards, partie 2) à l'explication : quelles caract�
 - Effets en points de pourcentage plutôt qu'en rapports de cotes, plus lisibles pour le public visé.
 
 ## Limites
-- Corrélation, pas causalité. Pouvoir explicatif modeste (pseudo-R² 0,08) : l'essentiel des retards vient de causes non publiées (raccordement, permis, recours, relief).
+- Corrélation, pas causalité. Pouvoir explicatif modeste (pseudo-R² 0,09) : l'essentiel des retards vient de causes non publiées (raccordement, permis, recours).
 - Les reports de délai accordés aux opérateurs ne sont pas connus.
 
 ## Prochaines étapes
-- [ ] Tester le relief : altitude des sites via l'API altimétrie de l'IGN.
+- [x] Relief : altitude des 12 591 POI via l'API altimétrie de l'IGN (`viz/partie5/fetch_altitude.py` → `data/ign_altitude/altitude_poi.csv`). On utilise les POI parce que les sites non livrés n'ont pas de coordonnées.
+- [ ] Analyse de survie (Kaplan-Meier / Cox) pour inclure les arrêtés après juin 2024.
 - [ ] Ajouter la partie 5 au document de cadrage (tâche « comprendre les retards »).

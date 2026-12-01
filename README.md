@@ -32,6 +32,7 @@ python viz/prepare_data.py
 python viz/partie2/prepare_data.py
 python viz/partie3/prepare_data.py
 python viz/partie4/prepare_data.py   # décompresser d'abord le zip de data/anfr_reseaux_mobiles/
+python viz/partie5/fetch_altitude.py  # altitude des POI via l'API IGN (cache dans data/ign_altitude/)
 python viz/partie5/prepare_data.py   # après la partie 2, dont il réutilise les statuts
 ```
 
@@ -70,6 +71,7 @@ viz/
 | Arcep, J'alerte l'Arcep (bilans annuels) | Signalements des utilisateurs par marché, thème, et sur une maille hexagonale | Annuelle |
 | Arcep / CSA, Observatoire de la satisfaction client | Notes de satisfaction par opérateur, problèmes rencontrés | Annuelle. Voir [`README`](data/dataset_satisfaction/README.md) |
 | [ANFR, Données sur les réseaux mobiles](https://www.data.gouv.fr/datasets/donnees-sur-les-reseaux-mobiles) | Stations 2G à 5G par opérateur et par bande, avec date de mise en service et coordonnées | Par station, extraction du 26/11/2026 (`data/anfr_reseaux_mobiles/`, zip seulement dans git) |
+| [IGN, API altimétrie](https://geoservices.ign.fr/documentation/services/services-geoplateforme/altimetrie) | Altitude des 12 591 points d'intérêt du DCC (partie 5) | Par point, `data/ign_altitude/altitude_poi.csv` |
 | [france-geojson](https://github.com/gregoiredavid/france-geojson) | Contours simplifiés des départements | `viz/partie3/geo/` |
 | [geo.api.gouv.fr](https://geo.api.gouv.fr/communes?fields=codeDepartement,population&format=json) | Population des communes, sommée par département | `viz/partie3/geo/` |
 
