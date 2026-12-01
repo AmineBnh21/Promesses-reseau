@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promesses réseau</title>
+<style>
+  :root {
+    --page: #f9f9f7; --surface: #fcfcfb; --border: rgba(11,11,11,0.10);
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781; --accent: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
+            --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781; --accent: #6da7ec; }
+  }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: 32px; margin: 0 0 8px; }
+  .lede { color: var(--ink-2); font-size: 17px; max-width: 680px; margin: 0 0 32px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  a.card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+           padding: 18px 20px; color: inherit; text-decoration: none; transition: border-color .15s; }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); }
+  .num { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .card h2 { font-size: 17px; margin: 4px 0 6px; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .key { display: flex; flex-wrap: wrap; gap: 28px; margin: 0 0 36px; }
+  .key b { display: block; font-size: 26px; }
+  .key span { color: var(--ink-2); font-size: 13px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Promesses réseau</h1>
+  <p class="lede">Avec le New Deal mobile (2018), les opérateurs ont <strong>24 mois</strong> pour mettre en service chaque site demandé par l'État. Cette promesse est-elle tenue, et les nouveaux sites arrivent-ils là où les usagers se plaignent ?</p>
+
+  <div class="key">
+    <div><b>5 352</b><span>sites demandés (2026 T2)</span></div>
+    <div><b>39 %</b><span>livrés en retard (certain)</span></div>
+    <div><b>252</b><span>sites en attente au-delà de 24 mois</span></div>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="viz/">
+      <div class="num">Partie 1</div>
+      <h2>Premier coup d'œil</h2>
+      <p>Évolution du dispositif, cartes des sites et des alertes, satisfaction des clients.</p>
+    </a>
+    <a class="card" href="viz/partie2/">
+      <div class="num">Partie 2</div>
+      <h2>La promesse des 24 mois est-elle tenue ?</h2>
+      <p>Délais réels de mise en service, par opérateur, et animation du déploiement.</p>
+    </a>
+    <a class="card" href="viz/partie3/">
+      <div class="num">Partie 3</div>
+      <h2>Département par département</h2>
+      <p>Carte cliquable, alertes et sites rapportés à la population, sites en attente.</p>
+    </a>
+  </div>
+
+  <footer>
+    Données : Arcep (Dispositif de couverture ciblée, J'alerte l'Arcep), Arcep / CSA (observatoire de la satisfaction).
+    · <a href="https://github.com/AmineBnh21/Promesses-reseau">Code source</a>
+    · <a href="https://github.com/AmineBnh21/Promesses-reseau/wiki/Document-de-cadrage">Document de cadrage</a>
+    · <a href="https://github.com/AmineBnh21/Promesses-reseau/tree/main/avancement">Cahier d'avancement</a>
+  </footer>
+</main>
+</body>
+</html>

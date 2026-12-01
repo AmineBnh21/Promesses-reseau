@@ -4,6 +4,15 @@ Les réseaux mobiles en France sur les 5 dernières années : ce que les opérat
 
 Le fil rouge est le **New Deal mobile (2018)** : à travers le *Dispositif de couverture ciblée* (DCC), l'État désigne par arrêté des zones à couvrir, et les opérateurs ont **24 mois** pour y mettre un site en service. Les données permettent de vérifier si cette promesse est tenue, et de la confronter aux signalements et à la satisfaction des clients.
 
+## Liens du projet
+
+| | |
+|---|---|
+| 🌐 Site en ligne (GitHub Pages) | https://aminebnh21.github.io/Promesses-reseau/ |
+| 📄 Document de cadrage (Wiki) | https://github.com/AmineBnh21/Promesses-reseau/wiki/Document-de-cadrage |
+| 📒 Cahier d'avancement | [`avancement/`](avancement/), un fichier Markdown par étape |
+| ✏️ Esquisses | [`esquisses/`](esquisses/) |
+
 ## Lancer les visualisations
 
 Les pages sont statiques : il suffit d'ouvrir le fichier `index.html` dans un navigateur (double-clic, pas besoin de serveur). Une connexion internet est nécessaire pour charger D3.js depuis le CDN.
@@ -34,6 +43,10 @@ Le projet suit une architecture en 2 étages :
 Le parcours suit le principe de Shneiderman, *« Overview first, zoom and filter, then details on demand »* : vue nationale, puis filtre par opérateur et par département, puis détail site par site.
 
 ```
+index.html                        page d'accueil du site (GitHub Pages)
+avancement/                       cahier d'avancement, une fiche par étape
+wiki/                             source des pages du Wiki (document de cadrage)
+esquisses/                        esquisses papier et maquettes
 data/
   dispositif_couverture_ciblee/   relevés trimestriels DCC 2022 T1 → 2026 T2 (sites + points d'intérêt)
   jalerte_opendata_bilanannuel/   bilans annuels J'alerte l'Arcep 2022 → 2025
