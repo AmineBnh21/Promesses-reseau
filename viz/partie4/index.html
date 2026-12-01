@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La course à la 4G / 5G</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --border: rgba(11,11,11,0.10);
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --ghost: #ecebe6;
+    --op0: #2a78d6; --op1: #eb6834; --op2: #1baf7a; --op3: #eda100;
+    --b0: #cde2fb; --b1: #6da7ec; --b2: #184f95;
+    --bad: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
+      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --ghost: #262624;
+      --op0: #3987e5; --op1: #d95926; --op2: #199e70; --op3: #d69200;
+      --b0: #184f95; --b1: #3987e5; --b2: #9ec5f4;
+      --bad: #e25c5c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --border: rgba(255,255,255,0.10);
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ghost: #262624;
+    --op0: #3987e5; --op1: #d95926; --op2: #199e70; --op3: #d69200;
+    --b0: #184f95; --b1: #3987e5; --b2: #9ec5f4;
+    --bad: #e25c5c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 36px 0 12px; font-weight: 600; }
+  .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+  .card h3 { font-size: 15px; margin: 0 0 2px; }
+  .card p.note { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
+  .card .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  .tile .v { font-size: 30px; font-weight: 600; }
+  .tile .l { color: var(--ink-2); font-size: 13px; }
+  .filters { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .filters label { color: var(--ink-2); font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; cursor: pointer; }
+  .seg button.on { background: var(--grid); color: var(--ink); font-weight: 600; }
+  .player { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .player button { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+                   border-radius: 8px; padding: 5px 12px; cursor: pointer; min-width: 84px; }
+  .player input { flex: 1; min-width: 160px; accent-color: var(--op0); }
+  .player .q { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 72px; }
+  .counter { font-size: 13px; color: var(--ink-2); } .counter b { color: var(--ink); font-size: 18px; }
+  .opbars { display: grid; grid-template-columns: 120px 1fr 60px; gap: 4px 10px; align-items: center; font-size: 12px; margin-top: 8px; }
+  .opbars .bar { height: 10px; border-radius: 3px; }
+  .opbars .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  canvas { display: block; width: 100%; height: auto; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .axis path, .axis line { stroke: var(--axis); }
+  .gridl line { stroke: var(--grid); } .gridl path { display: none; }
+  .lbl { fill: var(--ink-2); font-size: 11px; }
+  .lbl-strong { fill: var(--ink); font-size: 11px; font-weight: 600; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+         border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+         box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; max-width: 300px; z-index: 10; }
+  #tip b { display: block; margin-bottom: 4px; }
+  #tip .row { display: flex; align-items: center; gap: 6px; } #tip .row i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  #tip .row span:last-child { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+  .method { color: var(--ink-2); font-size: 13px; max-width: 820px; }
+  .method li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>La course à la 4G et à la 5G</h1>
+  <p class="sub">Combien de stations chaque opérateur a-t-il mis en service, et dans quel ordre sont-ils arrivés ? Historique reconstitué à partir des dates de mise en service publiées par l'ANFR pour chaque station de France métropolitaine.</p>
+
+  <div class="filters">
+    <label>Technologie</label>
+    <div class="seg" id="seg-tech"></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Le classement dans le temps</h2>
+  <div class="grid">
+    <div class="card"><h3>Qui mène la course ?</h3>
+      <p class="note" id="n-bump"></p>
+      <div class="legend" id="lg-bump"></div><div id="c-bump"></div>
+      <div class="src">Rang selon le nombre de stations en service, fin de chaque trimestre.</div></div>
+    <div class="card"><h3>Stations en service, cumul</h3>
+      <p class="note" id="n-line"></p>
+      <div class="legend" id="lg-line"></div><div id="c-line"></div>
+      <div class="src" id="s-line">Source : ANFR, données sur les réseaux mobiles</div></div>
+  </div>
+
+  <h2>Le déploiement sur le territoire</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="player">
+        <button id="play">▶ Lecture</button>
+        <input type="range" id="slider" min="0" step="1">
+        <span class="q" id="qlabel"></span>
+      </div>
+      <div class="filters" style="position:static;padding:0 0 6px">
+        <label>Opérateur</label><div class="seg" id="seg-op"></div>
+      </div>
+      <div class="counter" id="counter"></div>
+      <div class="legend" id="lg-map" style="margin-top:6px"></div>
+      <canvas id="c-map"></canvas>
+      <div class="src">Un point par station en service. Choisissez un opérateur pour voir son propre réseau.</div>
+    </div>
+    <div class="card"><h3>Toutes les 5G ne se valent pas</h3>
+      <p class="note">Stations 5G par bande de fréquences. La bande 3,5 GHz apporte le vrai gain de débit ; les bandes 700 MHz et 2,1 GHz réutilisent surtout des fréquences 4G.</p>
+      <div class="legend" id="lg-band"></div><div id="c-band"></div>
+      <div class="src">Une station peut émettre sur plusieurs bandes.</div>
+      <h3 style="margin-top:18px">Stations en service au mois affiché</h3>
+      <div class="opbars" id="opbars"></div>
+    </div>
+  </div>
+
+  <h2>Méthode</h2>
+  <ul class="method">
+    <li>Source : ANFR, jeu « Données sur les réseaux mobiles » (<span id="m-src"></span>). Une ligne par station et par bande, avec la date de mise en service de la bande.</li>
+    <li>On garde les stations « en service » ou « techniquement opérationnelles » des quatre opérateurs en France métropolitaine. Les projets seulement approuvés sont exclus.</li>
+    <li>Date 4G d'une station = date de sa première bande LTE ; date 5G = première bande 5G NR ; 5G 3,5 GHz = bande « 5G NR 3500 ».</li>
+    <li>Les stations démontées depuis n'apparaissent plus dans le fichier : le passé est donc légèrement sous-estimé.</li>
+    <li>Obligations 5G (attribution de la bande 3,4 à 3,8 GHz, 2020) : 3 000 sites fin 2022, 8 000 fin 2024, 10 500 fin 2025 par opérateur. L'Arcep les contrôle sur les sites ouverts commercialement ; le comptage ANFR des stations en service en est proche mais pas identique.</li>
+  </ul>
+</main>
+<div id="tip"></div>
+
+<script>
+const D = window.DATA4, M = D.months, OPS = D.ops, NM = M.length;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fr = n => d3.format(",d")(n).replace(/,/g, " ");
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const mLabel = i => { const [a, m] = M[i].split("-"); return `${MOIS[+m - 1]} ${a}`; };
+const opVar = i => `--op${i}`;
+const TECH = { m4: "4G", m5: "5G toutes bandes", m35: "5G 3,5 GHz" };
+const START = { m4: "2012-10", m5: "2020-10", m35: "2020-10" };
+
+// ---------- outils ----------
+const tip = d3.select("#tip");
+function showTip(ev, title, rows) {
+  tip.html(`<b>${title}</b>` + rows.map(r =>
+    `<div class="row">${r.c ? `<i style="background:var(${r.c})"></i>` : ""}<span>${r.k}</span><span>${r.v}</span></div>`).join(""))
+    .style("opacity", 1);
+  const w = tip.node().offsetWidth, h = tip.node().offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style("left", x + "px").style("top", y + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+const legend = (id, items) => d3.select(id).html(items.map(([k, c]) => `<span><i style="background:var(${c})"></i>${k}</span>`).join(""));
+function frame(id, W, H, m) {
+  const svg = d3.select(id).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  return { svg, g: svg.append("g").attr("transform", `translate(${m.l},${m.t})`), w: W - m.l - m.r, h: H - m.t - m.b };
+}
+const yGrid = (g, y, w) => g.append("g").attr("class", "axis gridl").call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat(fr))
+  .call(s => s.select(".domain").remove());
+
+// ---------- état ----------
+let TK = "m35", MI = NM - 1, OPF = -1, HL = null;
+const ser = (op, i) => D.series[TK][op][i];
+const range = () => { const s = M.indexOf(START[TK]); return d3.range(s, NM); };
+
+d3.select("#seg-tech").selectAll("button").data(Object.keys(TECH)).join("button").text(d => TECH[d])
+  .classed("on", d => d === TK).on("click", (ev, d) => { TK = d; d3.selectAll("#seg-tech button").classed("on", b => b === TK); if (MI < M.indexOf(START[TK])) MI = NM - 1; renderAll(); });
+d3.select("#seg-op").selectAll("button").data([-1, ...OPS.keys()]).join("button").text(d => d < 0 ? "Tous" : OPS[d])
+  .classed("on", d => d === OPF).on("click", (ev, d) => { OPF = d; d3.selectAll("#seg-op button").classed("on", b => b === OPF); drawMap(); });
+legend("#lg-bump", OPS.map((o, i) => [o, opVar(i)]));
+legend("#lg-band", [["700 MHz", "--b0"], ["2,1 GHz", "--b1"], ["3,5 GHz", "--b2"]]);
+
+// ---------- tuiles ----------
+function tiles() {
+  const last = NM - 1, vals = OPS.map(o => ser(o, last)), lead = d3.maxIndex(vals);
+  const total = d3.sum(vals);
+  // depuis quand le leader actuel est-il en tête ?
+  let since = last;
+  while (since > 0 && d3.maxIndex(OPS.map(o => ser(o, since - 1))) === lead && ser(OPS[lead], since - 1) > 0) since--;
+  const items = [
+    [fr(total), `stations ${TECH[TK]} en service (${mLabel(last)})`],
+    [OPS[lead], `en tête avec ${fr(vals[lead])} stations, depuis ${mLabel(since)}`],
+  ];
+  if (TK === "m35") {
+    D.obligations_3500.forEach(o => {
+      const i = M.indexOf(o.date); if (i < 0) return;
+      const ko = OPS.filter(op => ser(op, i) < o.sites);
+      items.push([ko.length ? `${ko.length} / 4` : "4 / 4 ✓",
+        ko.length ? `sous l'obligation de ${fr(o.sites)} sites fin ${o.date.slice(0, 4)} selon l'ANFR (${ko.map(op => `${op} : ${fr(ser(op, i))}`).join(", ")})`
+                  : `opérateurs au-dessus de ${fr(o.sites)} sites fin ${o.date.slice(0, 4)}`]);
+    });
+  } else {
+    const first = range()[0], tot0 = d3.sum(OPS, o => ser(o, first));
+    const y5 = Math.max(first, last - 60), g5 = d3.sum(OPS, o => ser(o, y5));
+    items.push([`× ${(total / g5).toFixed(1).replace(".", ",")}`, `stations en 5 ans (depuis ${mLabel(y5)})`]);
+    const ord = OPS.map((o, i) => [i, vals[i]]).sort((a, b) => b[1] - a[1]);
+    items.push([`${fr(ord[0][1] - ord[3][1])}`, `stations d'écart entre le 1er (${OPS[ord[0][0]]}) et le dernier (${OPS[ord[3][0]]})`]);
+  }
+  d3.select("#tiles").html(items.map(([v, l]) => `<div class="card tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join(""));
+}
+
+// ---------- bump chart ----------
+function bump() {
+  const idx = range().filter(i => +M[i].slice(5) % 3 === 0 || i === NM - 1);
+  const pts = idx.map(i => { const v = OPS.map(o => ser(o, i)); const order = d3.range(4).sort((a, b) => v[b] - v[a]);
+    const rank = []; order.forEach((op, r) => rank[op] = v[op] > 0 ? r + 1 : null); return { i, v, rank }; })
+    .filter(p => p.rank.every(r => r != null));
+  d3.select("#n-bump").text(`${TECH[TK]}, de ${mLabel(pts[0].i)} à ${mLabel(pts[pts.length - 1].i)}. Survolez une courbe pour la suivre.`);
+  const m = { t: 12, r: 150, b: 28, l: 26 }, { g, w, h } = frame("#c-bump", 560, 260, m);
+  const x = d3.scaleLinear([0, pts.length - 1], [0, w]), y = d3.scalePoint([1, 2, 3, 4], [0, h]).padding(0.3);
+  g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickSize(0).tickPadding(10).tickFormat(r => r + "ᵉ")).call(s => s.select(".domain").remove());
+  const years = pts.map((p, k) => [k, M[p.i]]).filter(([, l]) => l.endsWith("-12"));
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickValues(years.map(d => d[0])).tickFormat(k => M[pts[k].i].slice(0, 4)).tickSizeOuter(0))
+    .call(s => s.select(".domain").remove());
+  g.append("g").selectAll("line").data(years).join("line").attr("x1", d => x(d[0])).attr("x2", d => x(d[0])).attr("y2", h).attr("stroke", "var(--grid)");
+  const line = d3.line().x((_, k) => x(k)).y(r => y(r)).curve(d3.curveMonotoneX);
+  const op = g.selectAll(".op").data(OPS.map((o, j) => j)).join("g").attr("class", "op")
+    .attr("opacity", j => HL == null || HL === j ? 1 : 0.15);
+  op.append("path").attr("d", j => line(pts.map(p => p.rank[j]))).attr("fill", "none").attr("stroke", j => `var(${opVar(j)})`).attr("stroke-width", 3);
+  op.selectAll("circle").data(j => pts.map((p, k) => ({ j, k, p }))).join("circle")
+    .attr("cx", d => x(d.k)).attr("cy", d => y(d.p.rank[d.j])).attr("r", 2.5).attr("fill", d => `var(${opVar(d.j)})`);
+  const lastP = pts[pts.length - 1];
+  op.append("text").attr("class", "lbl-strong").attr("x", w + 8).attr("y", j => y(lastP.rank[j])).attr("dy", "0.35em")
+    .text(j => `${OPS[j]} · ${fr(lastP.v[j])}`);
+  g.append("g").selectAll("rect").data(pts).join("rect")
+    .attr("x", (_, k) => x(k) - w / pts.length / 2).attr("width", w / pts.length).attr("height", h).attr("fill", "transparent")
+    .on("mousemove", (ev, p) => showTip(ev, mLabel(p.i), d3.range(4).sort((a, b) => p.rank[a] - p.rank[b])
+      .map(j => ({ k: `${p.rank[j]}ᵉ ${OPS[j]}`, c: opVar(j), v: fr(p.v[j]) }))))
+    .on("mouseleave", hideTip);
+  op.style("cursor", "pointer").on("mouseenter", (ev, j) => { HL = j; restyle(); }).on("mouseleave", () => { HL = null; restyle(); });
+  op.raise();
+}
+function restyle() {
+  d3.selectAll("#c-bump .op, #c-line .op").attr("opacity", j => HL == null || HL === j ? 1 : 0.15);
+}
+
+// ---------- courbes cumulées ----------
+let cursor;
+function lines() {
+  const idx = range();
+  d3.select("#n-line").text(TK === "m35"
+    ? "Les marches grises montrent les obligations de la licence 5G : 3 000 sites fin 2022, 8 000 fin 2024, 10 500 fin 2025."
+    : `Nombre de stations ${TECH[TK]} en service, par mois. Cliquez pour placer la carte à cette date.`);
+  legend("#lg-line", [...OPS.map((o, i) => [o, opVar(i)]), ...(TK === "m35" ? [["Obligation", "--muted"]] : [])]);
+  const m = { t: 10, r: 16, b: 28, l: 52 }, { g, w, h } = frame("#c-line", 560, 260, m);
+  const x = d3.scaleLinear([idx[0], NM - 1], [0, w]);
+  const ymax = Math.max(d3.max(OPS, o => ser(o, NM - 1)), TK === "m35" ? 10500 : 0);
+  const y = d3.scaleLinear([0, ymax], [h, 0]).nice();
+  yGrid(g, y, w);
+  const yrs = idx.filter(i => M[i].endsWith("-01"));
+  const step = Math.ceil(yrs.length / 7);
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickValues(yrs.filter((_, k) => k % step === 0)).tickFormat(i => M[i].slice(0, 4)).tickSizeOuter(0));
+  if (TK === "m35") {
+    const ob = D.obligations_3500.map(o => ({ ...o, i: M.indexOf(o.date) }));
+    const stepPts = [[idx[0], 0]]; ob.forEach((o, k) => { stepPts.push([o.i, k ? ob[k - 1].sites : 0], [o.i, o.sites]); });
+    stepPts.push([NM - 1, ob[ob.length - 1].sites]);
+    g.append("path").attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1]))(stepPts)).attr("fill", "none")
+      .attr("stroke", "var(--muted)").attr("stroke-width", 1.5).attr("stroke-dasharray", "5 4");
+    ob.forEach(o => {
+      g.append("circle").attr("cx", x(o.i)).attr("cy", y(o.sites)).attr("r", 4).attr("fill", "var(--surface)").attr("stroke", "var(--muted)").attr("stroke-width", 1.5);
+      g.append("text").attr("class", "lbl").attr("x", x(o.i) - 6).attr("y", y(o.sites) - 8).attr("text-anchor", "end").text(`${fr(o.sites)} fin ${o.date.slice(0, 4)}`);
+      OPS.forEach((op, j) => { if (ser(op, o.i) < o.sites) g.append("circle").attr("cx", x(o.i)).attr("cy", y(ser(op, o.i))).attr("r", 6)
+        .attr("fill", "none").attr("stroke", "var(--bad)").attr("stroke-width", 2); });
+    });
+  }
+  const line = j => d3.line().x(i => x(i)).y(i => y(ser(OPS[j], i)))(idx);
+  g.selectAll(".op").data(OPS.map((o, j) => j)).join("g").attr("class", "op")
+    .append("path").attr("d", line).attr("fill", "none").attr("stroke", j => `var(${opVar(j)})`).attr("stroke-width", 2);
+  restyle();
+  cursor = g.append("line").attr("y1", 0).attr("y2", h).attr("stroke", "var(--ink)").attr("stroke-dasharray", "3 3");
+  cursor.update = () => cursor.attr("x1", x(MI)).attr("x2", x(MI)).style("opacity", MI >= idx[0] ? 1 : 0);
+  cursor.update();
+  const at = ev => Math.max(idx[0], Math.min(NM - 1, Math.round(x.invert(d3.pointer(ev)[0]))));
+  g.append("rect").attr("width", w).attr("height", h).attr("fill", "transparent").style("cursor", "pointer")
+    .on("mousemove", ev => { const i = at(ev); showTip(ev, mLabel(i), d3.range(4).sort((a, b) => ser(OPS[b], i) - ser(OPS[a], i))
+      .map(j => ({ k: OPS[j], c: opVar(j), v: fr(ser(OPS[j], i)) }))); })
+    .on("mouseleave", hideTip)
+    .on("click", ev => { stop(); setM(at(ev)); });
+}
+
+// ---------- bandes 5G ----------
+function bandsChart() {
+  const B = D.band_list, cols = ["--b0", "--b1", "--b2"], lab = ["700 MHz", "2,1 GHz", "3,5 GHz"];
+  const m = { t: 4, r: 50, b: 24, l: 120 }, { g, w, h } = frame("#c-band", 560, 230, m);
+  const y0 = d3.scaleBand(OPS, [0, h]).padding(0.25), y1 = d3.scaleBand(B, [0, y0.bandwidth()]).padding(0.1);
+  const x = d3.scaleLinear([0, d3.max(OPS, o => d3.max(B, b => D.bands[o][b]))], [0, w]).nice();
+  g.append("g").attr("class", "axis gridl").attr("transform", `translate(0,${h})`).call(d3.axisBottom(x).ticks(5).tickSize(-h).tickFormat(fr)).call(s => s.select(".domain").remove());
+  g.append("g").call(d3.axisLeft(y0).tickSize(0).tickPadding(8)).call(s => s.select(".domain").remove()).selectAll("text").attr("class", "lbl-strong");
+  OPS.forEach(o => B.forEach((b, k) => {
+    const v = D.bands[o][b], yy = y0(o) + y1(b);
+    g.append("rect").attr("y", yy).attr("height", y1.bandwidth()).attr("width", Math.max(v ? 1 : 0, x(v))).attr("fill", `var(${cols[k]})`).attr("rx", 2);
+    g.append("text").attr("class", k === 2 ? "lbl-strong" : "lbl").attr("x", x(v) + 5).attr("y", yy + y1.bandwidth() / 2).attr("dy", "0.35em").text(v ? fr(v) : "–");
+    g.append("rect").attr("y", yy).attr("height", y1.bandwidth()).attr("width", w).attr("fill", "transparent")
+      .on("mousemove", ev => showTip(ev, `${o}, 5G ${lab[k]}`, [{ k: "Stations", c: cols[k], v: fr(v) }])).on("mouseleave", hideTip);
+  }));
+}
+
+// ---------- carte animée (canvas) ----------
+const MP = D.map, NS = MP.x.length;
+const canvas = document.getElementById("c-map"), ctx = canvas.getContext("2d");
+const CW = 560, scale = CW / MP.w, CH = Math.round(MP.h * scale) + 8;
+const dpr = window.devicePixelRatio || 1;
+canvas.width = CW * dpr; canvas.height = CH * dpr; ctx.scale(dpr, dpr);
+function drawMap() {
+  const key = MP[TK], ghost = css("--ghost");
+  // « Tous » : une couleur unique (sinon 4 couleurs superposées = bruit) ; un opérateur : sa couleur
+  const base = OPF >= 0 ? css(opVar(OPF)) : css("--b1"), hot = OPF >= 0 ? css("--ink") : css("--op3");
+  const colors = [base, base, base, base];
+  legend("#lg-map", [["Déjà en service", OPF >= 0 ? opVar(OPF) : "--b1"], ["Mis en service ces 6 derniers mois", OPF >= 0 ? "--ink" : "--op3"]]);
+  ctx.clearRect(0, 0, CW, CH);
+  ctx.fillStyle = ghost;
+  for (let s = 0; s < NS; s++) if (MP.m4[s] >= 0 || MP.m5[s] >= 0) ctx.fillRect(MP.x[s] * scale, MP.y[s] * scale + 4, 1, 1);
+  const per = [0, 0, 0, 0], fresh = [];
+  for (let s = 0; s < NS; s++) {
+    const m = key[s]; if (m < 0 || m > MI) continue;
+    const o = MP.op[s]; per[o]++;
+    if (OPF >= 0 && o !== OPF) continue;
+    if (MI - m < 6) { fresh.push(s); continue; }
+    ctx.fillStyle = colors[o]; ctx.globalAlpha = 0.55;
+    ctx.fillRect(MP.x[s] * scale - 0.6, MP.y[s] * scale + 3.4, 1.4, 1.4);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = hot;
+  fresh.forEach(s => { ctx.beginPath(); ctx.arc(MP.x[s] * scale, MP.y[s] * scale + 4, 1.6, 0, 7); ctx.fill(); });
+  const tot = OPF >= 0 ? per[OPF] : d3.sum(per);
+  d3.select("#counter").html(`<b>${fr(tot)}</b> stations ${TECH[TK]} en service${OPF >= 0 ? ` chez ${OPS[OPF]}` : ""} &middot; <b>${fr(fresh.length)}</b> mises en service ces 6 derniers mois`);
+  d3.select("#qlabel").text(mLabel(MI));
+  d3.select("#slider").property("value", MI);
+  const mx = d3.max(OPS, o => ser(o, NM - 1)) || 1;
+  d3.select("#opbars").html(OPS.map((o, j) => `<span>${o}</span><div class="bar" style="width:${(per[j] / mx * 100).toFixed(1)}%;background:var(${opVar(j)})"></div><span class="n">${fr(per[j])}</span>`).join(""));
+}
+
+// ---------- lecteur ----------
+let timer = null;
+const slider = d3.select("#slider").attr("max", NM - 1);
+function setM(i) { MI = i; drawMap(); if (cursor) cursor.update(); }
+function stop() { if (timer) { timer.stop(); timer = null; } d3.select("#play").text("▶ Lecture"); }
+d3.select("#play").on("click", () => {
+  if (timer) return stop();
+  if (MI >= NM - 1) setM(M.indexOf(START[TK]));
+  d3.select("#play").text("❚❚ Pause");
+  timer = d3.interval(() => { if (MI >= NM - 1) return stop(); setM(MI + 1); }, TK === "m4" ? 110 : 220);
+});
+slider.on("input", function () { stop(); setM(Math.max(+this.value, M.indexOf(START[TK]))); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawMap);
+
+d3.select("#m-src").text(`${D.source}, extraction du ${D.date_extraction.split("-").reverse().join("/")}`);
+function renderAll() { tiles(); bump(); lines(); drawMap(); }
+bandsChart(); renderAll();
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@ Les pages sont statiques : il suffit d'ouvrir le fichier `index.html` dans un na
 | [`viz/index.html`](viz/index.html) | **Partie 1, premier coup d'œil** : évolution du DCC, cartes des sites et des alertes, satisfaction, problèmes rencontrés, signalements J'alerte |
 | [`viz/partie2/index.html`](viz/partie2/index.html) | **Partie 2, la promesse des 24 mois est-elle tenue ?** : délais réels de mise en service, sites en attente, animation du déploiement trimestre par trimestre |
 | [`viz/partie3/index.html`](viz/partie3/index.html) | **Partie 3, département par département** : carte cliquable avec zoom, nuage alertes / sites, détail du département sélectionné |
+| [`viz/partie4/index.html`](viz/partie4/index.html) | **Partie 4, la course à la 4G / 5G** : bump chart du classement des opérateurs, cumul avec les obligations 5G en 3,5 GHz, bandes 5G, carte animée 2012 → 2026 |
 
 Si les données changent, régénérer le fichier `data.js` de chaque partie (depuis la racine du projet) :
 
@@ -29,6 +30,7 @@ Si les données changent, régénérer le fichier `data.js` de chaque partie (de
 python viz/prepare_data.py
 python viz/partie2/prepare_data.py
 python viz/partie3/prepare_data.py
+python viz/partie4/prepare_data.py   # décompresser d'abord le zip de data/anfr_reseaux_mobiles/
 ```
 
 Dépendances Python : `pandas` et `matplotlib` (utilisé seulement pour les tests point-dans-polygone de la partie 3).
@@ -65,6 +67,7 @@ viz/
 | [Arcep, Dispositif de couverture ciblée](https://www.arcep.fr/cartes-et-donnees/suivi-du-new-deal-mobile.html) | Sites demandés par arrêté, statut de déploiement, opérateur leader, coordonnées (Lambert-93) | Trimestrielle, par site. Voir [`documentation_dcc.md`](data/dispositif_couverture_ciblee/documentation_dcc.md) |
 | Arcep, J'alerte l'Arcep (bilans annuels) | Signalements des utilisateurs par marché, thème, et sur une maille hexagonale | Annuelle |
 | Arcep / CSA, Observatoire de la satisfaction client | Notes de satisfaction par opérateur, problèmes rencontrés | Annuelle. Voir [`README`](data/dataset_satisfaction/README.md) |
+| [ANFR, Données sur les réseaux mobiles](https://www.data.gouv.fr/datasets/donnees-sur-les-reseaux-mobiles) | Stations 2G à 5G par opérateur et par bande, avec date de mise en service et coordonnées | Par station, extraction du 26/11/2026 (`data/anfr_reseaux_mobiles/`, zip seulement dans git) |
 | [france-geojson](https://github.com/gregoiredavid/france-geojson) | Contours simplifiés des départements | `viz/partie3/geo/` |
 | [geo.api.gouv.fr](https://geo.api.gouv.fr/communes?fields=codeDepartement,population&format=json) | Population des communes, sommée par département | `viz/partie3/geo/` |
 
@@ -98,7 +101,7 @@ viz/
 - [ ] Causes des incidents
 
 ### Prochaines étapes envisagées
-- [ ] Antennes ANFR (2017 → 2026) : course à la 4G/5G par opérateur, animation du déploiement
+- [x] Antennes ANFR : course à la 4G/5G par opérateur, animation du déploiement (partie 4)
 - [ ] Couverture théorique vs réelle de la 4G/5G (cartes « Mon réseau mobile » vs mesures)
 - [ ] Zones blanches / grises
 - [ ] Population INSEE au niveau commune pour un zoom plus fin
