@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Retards du New Deal mobile : ville, périurbain, rural</title>
+<meta name="claude:search" content="Graphiques comparant la part de sites mobiles en retard dans le dispositif de couverture ciblée (New Deal mobile, Arcep) selon le type de territoire (urbain, rural périurbain, rural) et la taille des communes, avec cohortes d’arrêtés et évolution trimestrielle. Sans animation, D3.js.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2a26;--muted:#5d6b66;--line:#d9ddd6;--c0:#c2410c;--c1:#b7791f;--c2:#1f7a5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201c;--fg:#e8efeb;--muted:#9fb0a9;--line:#2f433b;--c0:#fb923c;--c1:#e5b94e;--c2:#4fc59b}}
+:root[data-theme="dark"]{--bg:#14201c;--fg:#e8efeb;--muted:#9fb0a9;--line:#2f433b;--c0:#fb923c;--c1:#e5b94e;--c2:#4fc59b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 6px}h2{font-size:1.15rem;margin:34px 0 4px}
+.lead,.note{color:var(--muted)}.note{font-size:.82rem}
+svg{width:100%;height:auto;display:block;overflow:visible}
+text{fill:var(--fg);font-size:12px}.m{fill:var(--muted)}
+.axis path,.axis line{stroke:var(--line)}
+</style>
+</head>
+<body><main>
+<h1 id="titre"></h1>
+<p class="lead" id="intro"></p>
+
+<h2>1. Le retard grandit avec le degré d’urbanisation</h2>
+<p class="lead">Part des sites en retard parmi ceux dont le délai de 24 mois est échu.</p>
+<div id="g1"></div>
+
+<h2>2. … et avec la taille de la commune</h2>
+<p class="lead">Même mesure, par tranche de population municipale (Insee, 2023). Aucun site n’est situé dans une commune de plus de 100 000 habitants.</p>
+<div id="g2"></div>
+
+<h2>3. À arrêté égal, l’écart entre territoires demeure</h2>
+<p class="lead">Part en retard selon l’année de l’arrêté. Les arrêtés les plus récents sont les plus en retard partout, mais pour une même année l’ordre reste le même : urbain, puis rural périurbain, puis rural non périurbain. Avant 2022, les effectifs urbains sont très faibles (une trentaine de sites par an au plus). Même axe vertical pour les trois panneaux.</p>
+<div id="g3"></div>
+
+<h2>4. Évolution trimestre après trimestre</h2>
+<p class="lead">Part des sites échus encore en retard à chaque publication de l’Arcep.</p>
+<div id="g4"></div>
+<p class="note">La courbe « Urbain » repose sur une petite centaine de sites : un seul site en plus ou en moins déplace la courbe d’environ un point, d’où ses à-coups. Les deux courbes rurales, bien plus fournies, baissent de façon plus régulière.</p>
+
+<p class="note" id="meth"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="territoires.js"></script>
+<script>
+const T = window.TERRITOIRES, pct = d3.format(".0%"), pct1 = d3.format(".1%").bind(null);
+const CATS = ["Urbain","Rural périurbain","Rural non périurbain"], COL = {"Urbain":"var(--c0)","Rural périurbain":"var(--c1)","Rural non périurbain":"var(--c2)"};
+const rate = d => d.echus ? d.retard/d.echus : null, nf = d3.format(",").bind(null);
+const fr = x => nf(x).replace(/,/g,"\u202f");
+const byCat = Object.fromEntries(T.categories.map(d=>[d.cat,d]));
+const tot = d3.sum(T.categories,d=>d.n);
+d3.select("#titre").text("Plus la commune est urbaine, plus le site tarde");
+d3.select("#intro").text(`Le dispositif de couverture ciblée vise surtout les zones rurales : ${pct(1-byCat["Urbain"].n/tot)} des ${fr(tot)} sites rattachés à une commune n’y sont pas en zone urbaine. Mais là où le dispositif touche des communes plus denses, la part de sites en retard est nettement plus élevée (${T.trimestre}).`);
+d3.select("#meth").text(`Méthode : chaque site est rattaché à la commune majoritaire de ses points d’intérêt (${fr(T.rattachement.avec_commune)} sites sur ${fr(T.rattachement.sites)}, les autres désignant des sites touristiques ou des lieux sans commune identifiable). Retard : arrêté publié depuis plus de 24 mois et site non mis en service. Les arrêtés modificatifs ne sont pas pris en compte. Typologie : grille communale de densité Insee 2025 croisée avec les aires d’attraction des villes. Les effectifs « n » sont les sites échus ; les catégories à petit effectif sont à lire avec prudence.`);
+
+function bars(sel, data, key, color){
+  const W=820,H=300,m={t:20,r:10,b:60,l:48};
+  const svg=d3.select(sel).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img");
+  const x=d3.scaleBand(data.map(d=>d[key]),[m.l,W-m.r]).padding(.3);
+  const y=d3.scaleLinear([0,d3.max(data,rate)*1.15],[H-m.b,m.t]);
+  svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5,"%"));
+  svg.selectAll("rect").data(data).join("rect").attr("x",d=>x(d[key])).attr("width",x.bandwidth())
+    .attr("y",d=>y(rate(d))).attr("height",d=>y(0)-y(rate(d))).attr("fill",color);
+  svg.selectAll(".v").data(data).join("text").attr("x",d=>x(d[key])+x.bandwidth()/2).attr("y",d=>y(rate(d))-6)
+    .attr("text-anchor","middle").style("font-weight",600).text(d=>pct(rate(d)));
+  svg.selectAll(".l").data(data).join("text").attr("x",d=>x(d[key])+x.bandwidth()/2).attr("y",H-m.b+20)
+    .attr("text-anchor","middle").text(d=>d[key]);
+  svg.selectAll(".n").data(data).join("text").attr("class","m").attr("x",d=>x(d[key])+x.bandwidth()/2).attr("y",H-m.b+36)
+    .attr("text-anchor","middle").text(d=>`n = ${fr(d.echus)}`);
+}
+bars("#g1", CATS.map(c=>byCat[c]), "cat", d=>COL[d.cat]);
+bars("#g2", T.tailles, "taille", "var(--c2)");
+
+function lines(sel, rows, xKey, xs, W, H, panels){
+  xs=xs.filter(v=>rows.some(r=>r[xKey]===v&&rate(r)!==null));
+  const m={t:24,r:12,b:36,l:44}, pw=W/panels.length;
+  const y=d3.scaleLinear([0,d3.max(rows,rate)*1.1||1],[H-m.b,m.t]);
+  const svg=d3.select(sel).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img");
+  panels.forEach((c,i)=>{
+    const g=svg.append("g").attr("transform",`translate(${i*pw},0)`);
+    const x=d3.scalePoint(xs,[m.l,pw-m.r]).padding(.3);
+    g.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4,"%").tickSize(-(pw-m.l-m.r)));
+    g.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(xs.length>8?xs.filter((_,i)=>i%4===(xs.length-1)%4):xs).tickSize(3));
+    g.append("text").attr("x",m.l).attr("y",14).style("font-weight",600).text(c);
+    const d=rows.filter(r=>r.cat===c&&rate(r)!==null);
+    g.append("path").datum(d).attr("fill","none").attr("stroke",COL[c]).attr("stroke-width",2)
+      .attr("d",d3.line().x(r=>x(r[xKey])).y(r=>y(rate(r))));
+    g.selectAll("circle").data(d).join("circle").attr("cx",r=>x(r[xKey])).attr("cy",r=>y(rate(r))).attr("r",Math.max(0,3)).attr("fill",COL[c])
+      .append("title").text(r=>`${r[xKey]} : ${pct(rate(r))} (n = ${fr(r.echus)})`);
+  });
+}
+lines("#g3", T.cohortes.map(d=>({...d,an:String(d.an)})), "an", [...new Set(T.cohortes.map(d=>String(d.an)))], 820, 260, CATS);
+lines("#g4", T.trimestres, "t", [...new Set(T.trimestres.map(d=>d.t))], 820, 260, CATS);
+</script>
+</body></html>
